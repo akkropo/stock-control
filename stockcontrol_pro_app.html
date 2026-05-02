@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StockControl Pro</title>
+  <style>
+    :root {
+      --bg: #eef4ff;
+      --bg-2: #f8fbff;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary: #7c3aed;
+      --accent: #06b6d4;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #f59e0b;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #dbe7ff;
+      --shadow: 0 14px 32px rgba(37, 99, 235, 0.12);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #eaf2ff 0%, #f7fbff 45%, #eef8ff 100%);
+      color: var(--text);
+    }
+
+    .hidden { display: none !important; }
+
+    .auth-shell {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .auth-layout {
+      width: 100%;
+      max-width: 980px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .brand-panel {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border-radius: 28px;
+      padding: 38px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-panel::before,
+    .brand-panel::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+    }
+
+    .brand-panel::before {
+      width: 220px;
+      height: 220px;
+      right: -60px;
+      top: -30px;
+    }
+
+    .brand-panel::after {
+      width: 180px;
+      height: 180px;
+      left: -40px;
+      bottom: -50px;
+    }
+
+    .brand-panel h1 {
+      margin: 0 0 14px 0;
+      font-size: 34px;
+      line-height: 1.1;
+      position: relative;
+      z-index: 1;
+    }
+
+    .brand-panel p {
+      margin: 0 0 22px 0;
+      font-size: 15px;
+      line-height: 1.6;
+      max-width: 420px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .feature-list {
+      display: grid;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .feature-item {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 16px;
+      padding: 14px 16px;
+      backdrop-filter: blur(4px);
+    }
+
+    .feature-item strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 15px;
+    }
+
+    .auth-card {
+      background: var(--card);
+      border-radius: 28px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      align-self: center;
+    }
+
+    .auth-card h2 {
+      margin: 0 0 8px 0;
+      color: var(--primary);
+      font-size: 28px;
+    }
+
+    .auth-card .subtitle {
+      margin: 0 0 24px 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 15px;
+    }
+
+    label {
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--text);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #fbfdff;
+      font-size: 14px;
+      outline: none;
+      transition: .2s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37,99,235,.12);
+      background: white;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: transform .15s ease, opacity .2s ease, background .2s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+    }
+
+    .btn-primary:hover { opacity: .95; }
+
+    .btn-secondary {
+      background: #e9f1ff;
+      color: var(--primary-dark);
+    }
+
+    .btn-secondary:hover { background: #dce9ff; }
+
+    .btn-success {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .btn-success:hover { background: #bbf7d0; }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .btn-danger:hover { background: #fecaca; }
+
+    .btn-warning {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .btn-warning:hover { background: #fde68a; }
+
+    .message {
+      padding: 12px 14px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      border: 1px solid transparent;
+    }
+
+    .message.error {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+
+    .message.success {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #bbf7d0;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 18px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .topbar p {
+      margin: 4px 0 0 0;
+      font-size: 13px;
+      opacity: .9;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: rgba(255,255,255,.16);
+      border: 1px solid rgba(255,255,255,.18);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 24px;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .sidebar, .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar {
+      padding: 20px;
+      height: fit-content;
+      position: sticky;
+      top: 92px;
+    }
+
+    .sidebar h3 {
+      margin: 0 0 14px 0;
+      color: var(--primary);
+    }
+
+    .sidebar p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 0;
+      margin-bottom: 18px;
+    }
+
+    .menu-btn {
+      width: 100%;
+      text-align: left;
+      margin-bottom: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .menu-btn.active {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+    }
+
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .panel {
+      padding: 24px;
+    }
+
+    .panel h2 {
+      margin: 0 0 8px 0;
+      color: var(--primary);
+      font-size: 26px;
+    }
+
+    .panel .subtitle {
+      margin: 0 0 20px 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .stat-card {
+      border-radius: 20px;
+      padding: 18px;
+      background: linear-gradient(135deg, #f8fbff, #eef5ff);
+      border: 1px solid var(--border);
+    }
+
+    .stat-card h4 {
+      margin: 0 0 10px 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .stat-card strong {
+      font-size: 28px;
+      color: var(--primary);
+    }
+
+    .stat-card span {
+      display: block;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .hero-box {
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      background: linear-gradient(135deg, #f8fbff, #ffffff);
+    }
+
+    .hero-box h3 {
+      margin-top: 0;
+      color: var(--secondary);
+    }
+
+    .quick-actions {
+      display: grid;
+      gap: 10px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: .95fr 1.15fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .sub-card {
+      background: #fbfdff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .sub-card h3 {
+      margin-top: 0;
+      color: var(--secondary);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      overflow: hidden;
+      border-radius: 16px;
+    }
+
+    table thead {
+      background: linear-gradient(135deg, #eaf2ff, #f3e8ff);
+    }
+
+    table th, table td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table tbody tr:hover {
+      background: #f8fbff;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-style: italic;
+      padding: 12px 0 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      background: #e0ecff;
+      color: var(--primary-dark);
+    }
+
+    @media (max-width: 1024px) {
+      .auth-layout,
+      .layout,
+      .hero,
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="authScreen" class="auth-shell">
+    <div class="auth-layout">
+      <section class="brand-panel">
+        <h1>StockControl Pro</h1>
+        <p>Sistema web de gestión de inventario y ventas para una tienda retail. Incluye acceso seguro, registro de usuarios, mantenedor de productos, proceso de ventas y módulo de reportes.</p>
+        <div class="feature-list">
+          <div class="feature-item">
+            <strong>Acceso y registro</strong>
+            Flujo completo para crear cuenta e iniciar sesión.
+          </div>
+          <div class="feature-item">
+            <strong>CRUD de productos</strong>
+            Inserta, consulta, actualiza y elimina registros.
+          </div>
+          <div class="feature-item">
+            <strong>Proceso de ventas</strong>
+            Registra ventas y descuenta stock automáticamente.
+          </div>
+          <div class="feature-item">
+            <strong>Consultas y reportes</strong>
+            Resumen de stock, ventas y montos acumulados.
+          </div>
+        </div>
+      </section>
+
+      <section class="auth-card">
+        <div id="loginBox">
+          <h2>Iniciar sesión</h2>
+          <p class="subtitle">Ingresa tus credenciales para acceder al sistema.</p>
+          <div id="loginMessage" class="message error hidden"></div>
+          <div class="form-group">
+            <label for="user">Usuario</label>
+            <input id="user" placeholder="Ingresa tu usuario" />
+          </div>
+          <div class="form-group">
+            <label for="pass">Contraseña</label>
+            <input id="pass" type="password" placeholder="Ingresa tu contraseña" />
+          </div>
+          <div class="actions">
+            <button class="btn-primary" style="flex:1" onclick="login()">Ingresar</button>
+            <button class="btn-secondary" style="flex:1" onclick="showRegister()">Registrarse</button>
+          </div>
+          <p class="subtitle" style="margin-top:14px; margin-bottom:0;">Usuario demo: <strong>admin</strong> | Contraseña demo: <strong>1234</strong></p>
+        </div>
+
+        <div id="registerBox" class="hidden">
+          <h2>Crear cuenta</h2>
+          <p class="subtitle">Registra un nuevo usuario para acceder al sistema.</p>
+          <div id="registerMessage" class="message error hidden"></div>
+          <div class="form-group">
+            <label for="newUser">Nuevo usuario</label>
+            <input id="newUser" placeholder="Ejemplo: vendedor1" />
+          </div>
+          <div class="form-group">
+            <label for="newPass">Nueva contraseña</label>
+            <input id="newPass" type="password" placeholder="Mínimo 4 caracteres" />
+          </div>
+          <div class="actions">
+            <button class="btn-primary" style="flex:1" onclick="register()">Crear cuenta</button>
+            <button class="btn-secondary" style="flex:1" onclick="showLogin()">Volver al login</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="appScreen" class="app-shell hidden">
+    <header class="topbar">
+      <div>
+        <h1>StockControl Pro</h1>
+        <p>Gestión de inventario, ventas y reportes</p>
+      </div>
+      <div class="top-actions">
+        <span class="pill" id="welcomeUser">Administrador</span>
+        <button class="btn-secondary" onclick="logout()">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <h3>Menú principal</h3>
+        <p>Navega entre los módulos del sistema.</p>
+        <button id="btnDashboard" class="menu-btn btn-secondary active" onclick="showSection('dashboard')">🏠 Inicio</button>
+        <button id="btnProducts" class="menu-btn btn-secondary" onclick="showSection('products')">📦 Productos</button>
+        <button id="btnSales" class="menu-btn btn-secondary" onclick="showSection('sales')">💳 Ventas</button>
+        <button id="btnReports" class="menu-btn btn-secondary" onclick="showSection('reports')">📊 Reportes</button>
+      </aside>
+
+      <main class="content">
+        <section id="dashboard" class="panel">
+          <h2>Panel principal</h2>
+          <p class="subtitle">Resumen dinámico del estado actual del sistema.</p>
+
+          <div class="stats">
+            <div class="stat-card">
+              <h4>Total de productos</h4>
+              <strong id="statProducts">0</strong>
+              <span>Registros activos en inventario</span>
+            </div>
+            <div class="stat-card">
+              <h4>Ventas registradas</h4>
+              <strong id="statSales">0</strong>
+              <span>Operaciones almacenadas</span>
+            </div>
+            <div class="stat-card">
+              <h4>Unidades en stock</h4>
+              <strong id="statStock">0</strong>
+              <span>Suma total de existencias</span>
+            </div>
+            <div class="stat-card">
+              <h4>Total vendido</h4>
+              <strong id="statRevenue">$0</strong>
+              <span>Monto acumulado de ventas</span>
+            </div>
+          </div>
+
+          <div class="hero" style="margin-top:18px;">
+            <div class="hero-box">
+              <h3>Descripción del sistema</h3>
+              <p>Esta aplicación fue diseñada para administrar productos, controlar stock, registrar ventas y visualizar reportes de apoyo a la gestión. Cuenta con autenticación, menú principal, CRUD, proceso y consultas por pantalla.</p>
+              <span class="badge">Aplicación web funcional</span>
+            </div>
+            <div class="hero-box">
+              <h3>Accesos rápidos</h3>
+              <div class="quick-actions">
+                <button class="btn-primary" onclick="showSection('products')">Ir a Productos</button>
+                <button class="btn-warning" onclick="showSection('sales')">Ir a Ventas</button>
+                <button class="btn-secondary" onclick="showSection('reports')">Ir a Reportes</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="products" class="panel hidden">
+          <h2>Mantenedor de productos</h2>
+          <p class="subtitle">Módulo CRUD: registrar, consultar, actualizar y eliminar productos.</p>
+
+          <div class="two-col">
+            <div class="sub-card">
+              <h3>Formulario de producto</h3>
+              <div id="productMessage" class="message success hidden"></div>
+              <div class="form-group">
+                <label for="productName">Nombre del producto</label>
+                <input id="productName" type="text" placeholder="Ejemplo: Zapatillas deportivas" />
+              </div>
+              <div class="form-group">
+                <label for="productPrice">Precio</label>
+                <input id="productPrice" type="number" min="0" placeholder="Ejemplo: 50000" />
+              </div>
+              <div class="form-group">
+                <label for="productStock">Stock</label>
+                <input id="productStock" type="number" min="0" placeholder="Ejemplo: 15" />
+              </div>
+              <div class="actions">
+                <button id="saveProductBtn" class="btn-primary" onclick="saveProduct()">Guardar producto</button>
+                <button class="btn-secondary" onclick="resetProductForm()">Limpiar</button>
+              </div>
+            </div>
+
+            <div class="sub-card">
+              <h3>Listado de productos</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Producto</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="productsTableBody"></tbody>
+              </table>
+              <div id="productsEmpty" class="empty hidden">No hay productos registrados.</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sales" class="panel hidden">
+          <h2>Proceso de ventas</h2>
+          <p class="subtitle">Registrar ventas y actualizar el stock de manera automática.</p>
+
+          <div class="two-col">
+            <div class="sub-card">
+              <h3>Registrar venta</h3>
+              <div id="salesMessage" class="message success hidden"></div>
+              <div class="form-group">
+                <label for="saleProduct">Producto</label>
+                <select id="saleProduct"></select>
+              </div>
+              <div class="form-group">
+                <label for="saleQuantity">Cantidad</label>
+                <input id="saleQuantity" type="number" min="1" placeholder="Ejemplo: 2" />
+              </div>
+              <div class="actions">
+                <button class="btn-primary" onclick="registerSale()">Registrar venta</button>
+              </div>
+            </div>
+
+            <div class="sub-card">
+              <h3>Historial de ventas</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Total</th>
+                    <th>Fecha</th>
+                  </tr>
+                </thead>
+                <tbody id="salesTableBody"></tbody>
+              </table>
+              <div id="salesEmpty" class="empty hidden">No hay ventas registradas.</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="reports" class="panel hidden">
+          <h2>Reportes y consultas</h2>
+          <p class="subtitle">Visualización de stock actual y métricas resumidas de ventas.</p>
+
+          <div class="two-col">
+            <div class="sub-card">
+              <h3>Consulta de stock</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th>Precio</th>
+                    <th>Stock actual</th>
+                  </tr>
+                </thead>
+                <tbody id="reportStockBody"></tbody>
+              </table>
+            </div>
+            <div class="sub-card">
+              <h3>Resumen general de ventas</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Total ventas</th>
+                    <th>Unidades vendidas</th>
+                    <th>Monto acumulado</th>
+                  </tr>
+                </thead>
+                <tbody id="reportSalesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      users: 'stockcontrol_users',
+      products: 'stockcontrol_products',
+      sales: 'stockcontrol_sales',
+      session: 'stockcontrol_session'
+    };
+
+    let editingProductId = null;
+
+    function seedData() {
+      const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.users));
+      const products = JSON.parse(localStorage.getItem(STORAGE_KEYS.products));
+      const sales = JSON.parse(localStorage.getItem(STORAGE_KEYS.sales));
+
+      if (!users || !Array.isArray(users)) {
+        localStorage.setItem(STORAGE_KEYS.users, JSON.stringify([
+          { username: 'admin', password: '1234', name: 'Administrador' }
+        ]));
+      }
+
+      if (!products || !Array.isArray(products)) {
+        localStorage.setItem(STORAGE_KEYS.products, JSON.stringify([
+          { id: 1, name: 'Zapatillas', price: 50000, stock: 10 },
+          { id: 2, name: 'Polera', price: 15000, stock: 20 }
+        ]));
+      }
+
+      if (!sales || !Array.isArray(sales)) {
+        localStorage.setItem(STORAGE_KEYS.sales, JSON.stringify([]));
+      }
+    }
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEYS.users)) || [];
+    }
+
+    function setUsers(users) {
+      localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
+    }
+
+    function getProducts() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEYS.products)) || [];
+    }
+
+    function setProducts(products) {
+      localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products));
+    }
+
+    function getSales() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEYS.sales)) || [];
+    }
+
+    function setSales(sales) {
+      localStorage.setItem(STORAGE_KEYS.sales, JSON.stringify(sales));
+    }
+
+    function getSession() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEYS.session));
+    }
+
+    function setSession(session) {
+      localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session));
+    }
+
+    function clearSession() {
+      localStorage.removeItem(STORAGE_KEYS.session);
+    }
+
+    function showTimedMessage(id, text, type = 'success') {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = `message ${type}`;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2500);
+    }
+
+    function showRegister() {
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('registerBox').classList.remove('hidden');
+      document.getElementById('loginMessage').classList.add('hidden');
+    }
+
+    function showLogin() {
+      document.getElementById('registerBox').classList.add('hidden');
+      document.getElementById('loginBox').classList.remove('hidden');
+      document.getElementById('registerMessage').classList.add('hidden');
+    }
+
+    function register() {
+      const username = document.getElementById('newUser').value.trim();
+      const password = document.getElementById('newPass').value.trim();
+      const users = getUsers();
+
+      if (!username || !password) {
+        showTimedMessage('registerMessage', 'Debes completar todos los campos.', 'error');
+        return;
+      }
+
+      if (password.length < 4) {
+        showTimedMessage('registerMessage', 'La contraseña debe tener al menos 4 caracteres.', 'error');
+        return;
+      }
+
+      if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        showTimedMessage('registerMessage', 'Ese usuario ya existe.', 'error');
+        return;
+      }
+
+      users.push({ username, password, name: username });
+      setUsers(users);
+      document.getElementById('newUser').value = '';
+      document.getElementById('newPass').value = '';
+      showLogin();
+      showTimedMessage('loginMessage', 'Usuario creado correctamente. Ahora puedes iniciar sesión.', 'success');
+    }
+
+    function login() {
+      const username = document.getElementById('user').value.trim();
+      const password = document.getElementById('pass').value.trim();
+      const user = getUsers().find(u => u.username === username && u.password === password);
+
+      if (!user) {
+        showTimedMessage('loginMessage', 'Credenciales incorrectas. Verifica usuario y contraseña.', 'error');
+        return;
+      }
+
+      setSession({ username: user.username, name: user.name });
+      document.getElementById('user').value = '';
+      document.getElementById('pass').value = '';
+      initApp();
+    }
+
+    function logout() {
+      clearSession();
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      showLogin();
+    }
+
+    function initApp() {
+      const session = getSession();
+      if (!session) {
+        document.getElementById('authScreen').classList.remove('hidden');
+        document.getElementById('appScreen').classList.add('hidden');
+        return;
+      }
+
+      document.getElementById('welcomeUser').textContent = `Usuario: ${session.name}`;
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+      renderAll();
+      showSection('dashboard');
+    }
+
+    function showSection(sectionId) {
+      const sections = ['dashboard', 'products', 'sales', 'reports'];
+      const buttons = {
+        dashboard: 'btnDashboard',
+        products: 'btnProducts',
+        sales: 'btnSales',
+        reports: 'btnReports'
+      };
+
+      sections.forEach(section => {
+        document.getElementById(section).classList.toggle('hidden', section !== sectionId);
+        document.getElementById(buttons[section]).classList.remove('active');
+      });
+
+      document.getElementById(buttons[sectionId]).classList.add('active');
+      if (sectionId === 'reports') renderReports();
+    }
+
+    function saveProduct() {
+      const name = document.getElementById('productName').value.trim();
+      const price = Number(document.getElementById('productPrice').value);
+      const stock = Number(document.getElementById('productStock').value);
+
+      if (!name || Number.isNaN(price) || Number.isNaN(stock) || price < 0 || stock < 0) {
+        showTimedMessage('productMessage', 'Completa correctamente nombre, precio y stock.', 'error');
+        return;
+      }
+
+      const products = getProducts();
+
+      if (editingProductId) {
+        const index = products.findIndex(product => product.id === editingProductId);
+        if (index !== -1) {
+          products[index] = { ...products[index], name, price, stock };
+          setProducts(products);
+          showTimedMessage('productMessage', 'Producto actualizado correctamente.', 'success');
+        }
+      } else {
+        const newId = products.length ? Math.max(...products.map(product => product.id)) + 1 : 1;
+        products.push({ id: newId, name, price, stock });
+        setProducts(products);
+        showTimedMessage('productMessage', 'Producto agregado correctamente.', 'success');
+      }
+
+      resetProductForm();
+      renderAll();
+    }
+
+    function editProduct(id) {
+      const product = getProducts().find(product => product.id === id);
+      if (!product) return;
+
+      editingProductId = id;
+      document.getElementById('productName').value = product.name;
+      document.getElementById('productPrice').value = product.price;
+      document.getElementById('productStock').value = product.stock;
+      document.getElementById('saveProductBtn').textContent = 'Actualizar producto';
+      showSection('products');
+    }
+
+    function deleteProduct(id) {
+      const sales = getSales();
+      if (sales.some(sale => sale.productId === id)) {
+        showTimedMessage('productMessage', 'No se puede eliminar un producto que ya tenga ventas registradas.', 'error');
+        return;
+      }
+
+      const updatedProducts = getProducts().filter(product => product.id !== id);
+      setProducts(updatedProducts);
+      renderAll();
+      showTimedMessage('productMessage', 'Producto eliminado correctamente.', 'success');
+    }
+
+    function resetProductForm() {
+      editingProductId = null;
+      document.getElementById('productName').value = '';
+      document.getElementById('productPrice').value = '';
+      document.getElementById('productStock').value = '';
+      document.getElementById('saveProductBtn').textContent = 'Guardar producto';
+    }
+
+    function registerSale() {
+      const productId = Number(document.getElementById('saleProduct').value);
+      const quantity = Number(document.getElementById('saleQuantity').value);
+      const products = getProducts();
+      const product = products.find(item => item.id === productId);
+
+      if (!product) {
+        showTimedMessage('salesMessage', 'Debes seleccionar un producto válido.', 'error');
+        return;
+      }
+
+      if (!quantity || quantity <= 0) {
+        showTimedMessage('salesMessage', 'La cantidad debe ser mayor a 0.', 'error');
+        return;
+      }
+
+      if (quantity > product.stock) {
+        showTimedMessage('salesMessage', 'No hay stock suficiente para completar la venta.', 'error');
+        return;
+      }
+
+      const sales = getSales();
+      const newId = sales.length ? Math.max(...sales.map(sale => sale.id)) + 1 : 1;
+      const total = product.price * quantity;
+      const date = new Date().toLocaleString('es-CL');
+
+      sales.push({
+        id: newId,
+        productId: product.id,
+        productName: product.name,
+        quantity,
+        total,
+        date
+      });
+
+      product.stock -= quantity;
+      setSales(sales);
+      setProducts(products);
+      document.getElementById('saleQuantity').value = '';
+      renderAll();
+      showTimedMessage('salesMessage', 'Venta registrada correctamente.', 'success');
+    }
+
+    function renderProducts() {
+      const products = getProducts();
+      const tbody = document.getElementById('productsTableBody');
+      const empty = document.getElementById('productsEmpty');
+      tbody.innerHTML = '';
+
+      if (!products.length) {
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      products.forEach(product => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${product.id}</td>
+          <td>${product.name}</td>
+          <td>$${product.price.toLocaleString('es-CL')}</td>
+          <td>${product.stock}</td>
+          <td>
+            <div class="actions">
+              <button class="btn-success" onclick="editProduct(${product.id})">Editar</button>
+              <button class="btn-danger" onclick="deleteProduct(${product.id})">Eliminar</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function renderSales() {
+      const sales = getSales();
+      const tbody = document.getElementById('salesTableBody');
+      const empty = document.getElementById('salesEmpty');
+      tbody.innerHTML = '';
+
+      if (!sales.length) {
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      sales.forEach(sale => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${sale.id}</td>
+          <td>${sale.productName}</td>
+          <td>${sale.quantity}</td>
+          <td>$${sale.total.toLocaleString('es-CL')}</td>
+          <td>${sale.date}</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function renderSaleProductOptions() {
+      const select = document.getElementById('saleProduct');
+      const products = getProducts();
+      select.innerHTML = '<option value="">Seleccione un producto</option>';
+
+      products.forEach(product => {
+        const option = document.createElement('option');
+        option.value = product.id;
+        option.textContent = `${product.name} - Stock: ${product.stock}`;
+        select.appendChild(option);
+      });
+    }
+
+    function renderReports() {
+      const products = getProducts();
+      const sales = getSales();
+      const reportStockBody = document.getElementById('reportStockBody');
+      const reportSalesBody = document.getElementById('reportSalesBody');
+
+      reportStockBody.innerHTML = '';
+      reportSalesBody.innerHTML = '';
+
+      products.forEach(product => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${product.name}</td>
+          <td>$${product.price.toLocaleString('es-CL')}</td>
+          <td>${product.stock}</td>
+        `;
+        reportStockBody.appendChild(row);
+      });
+
+      const totalSales = sales.length;
+      const totalUnits = sales.reduce((sum, sale) => sum + sale.quantity, 0);
+      const totalAmount = sales.reduce((sum, sale) => sum + sale.total, 0);
+
+      const summaryRow = document.createElement('tr');
+      summaryRow.innerHTML = `
+        <td>${totalSales}</td>
+        <td>${totalUnits}</td>
+        <td>$${totalAmount.toLocaleString('es-CL')}</td>
+      `;
+      reportSalesBody.appendChild(summaryRow);
+    }
+
+    function renderDashboard() {
+      const products = getProducts();
+      const sales = getSales();
+      const totalStock = products.reduce((sum, product) => sum + product.stock, 0);
+      const totalRevenue = sales.reduce((sum, sale) => sum + sale.total, 0);
+
+      document.getElementById('statProducts').textContent = products.length;
+      document.getElementById('statSales').textContent = sales.length;
+      document.getElementById('statStock').textContent = totalStock;
+      document.getElementById('statRevenue').textContent = `$${totalRevenue.toLocaleString('es-CL')}`;
+    }
+
+    function renderAll() {
+      renderProducts();
+      renderSales();
+      renderSaleProductOptions();
+      renderReports();
+      renderDashboard();
+    }
+
+    seedData();
+    initApp();
+  </script>
+</body>
+</html>
